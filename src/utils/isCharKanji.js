@@ -8,6 +8,7 @@ import isCharIterationMark from './isCharIterationMark';
  * @return {Boolean}
  */
 function isCharKanji(char = '') {
+  if (char.length === 2 && char.codePointAt(0) > 0xffff) return /^\p{Unified_Ideograph}$/u.test(char);
   return isCharInRange(char, KANJI_START, KANJI_END) || isCharIterationMark(char);
 }
 
