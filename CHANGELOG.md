@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Add any unpublished changes here as they are made, for easy reference come release time.
 -->
 
+## [Unreleased]
+
+### Fixed
+
+- `toKana`, `toHiragana` and `toKatakana` now accept Hepburn `tch` in words like `matcha` and `kotchi` ([#190](https://github.com/WaniKani/WanaKana/issues/190)).
+
 ## [5.3.1] - 2023-11-20
 
 ### Fixed

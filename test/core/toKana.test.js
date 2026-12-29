@@ -13,6 +13,25 @@ describe('toKana()', () => {
   it('Lowercase with double consonants and double vowels are transliterated to hiragana.', () =>
     expect(toKana('buttsuuji')).toBe('ぶっつうじ'));
 
+  it('accepts Hepburn tch without changing other tc sequences', () => {
+    expect(toKana('matcha kotchi')).toBe(toKana('maccha kocchi'));
+    expect(toKana('tca tci tcyu tc')).toBe('tか tき tちゅ tc');
+    expect(toKana('maTCHa')).toBe('まっちゃ');
+    expect(toKana('tchi', { customKanaMapping: { tchi: 'ち' } })).toBe('ち');
+    expect(toKana('matcha', { customKanaMapping: { matcha: '抹茶' } })).toBe('抹茶');
+    expect(toKana('match', { IMEMode: true })).toBe('まtch');
+    expect(toKana('matcha', { IMEMode: true })).toBe('まっちゃ');
+  });
+
+  it('keeps the original offsets and an unfinished ch in IME mode', () => {
+    expect(splitIntoConvertedKana('matchatch', { IMEMode: true })).toEqual([
+      [0, 2, 'ま'],
+      [2, 6, 'っちゃ'],
+      [6, 7, 't'],
+      [7, 9, null],
+    ]);
+  });
+
   it('Uppercase characters are transliterated to katakana.', () =>
     expect(toKana('ONAJI')).toBe('オナジ'));
 
