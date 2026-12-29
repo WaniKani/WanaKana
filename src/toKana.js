@@ -101,7 +101,26 @@ export function splitIntoConvertedKana(input = '', options = {}, map) {
     map = createRomajiToKanaMap(IMEMode, useObsoleteKana, customKanaMapping);
   }
 
-  return applyMapping(input.toLowerCase(), map, !IMEMode);
+  const romaji = input.toLowerCase();
+  const tokens = applyMapping(romaji, map, !IMEMode);
+  if (!romaji.includes('tch')) return tokens;
+
+  // Hepburn writes a doubled ch as tch. Join only a leftover t and a
+  // complete ch syllable, preserving custom mappings and unfinished IME input.
+  const joined = [];
+  tokens.forEach((token) => {
+    const previous = joined[joined.length - 1];
+    const [, end, kana] = token;
+    if (
+      previous && previous[2] === 't' && kana
+      && /^tch[aeiou]$/.test(romaji.slice(previous[0], end))
+    ) {
+      joined[joined.length - 1] = [previous[0], end, `っ${kana}`];
+    } else {
+      joined.push(token);
+    }
+  });
+  return joined;
 }
 
 export default toKana;
