@@ -68,15 +68,10 @@ export function convertInput(target, options, map, triggers, prevInput) {
 }
 
 export function onComposition({ type, target, data }) {
-  // navigator.platform is not 100% reliable for singling out all OS,
-  // but for determining desktop "Mac OS" it is effective enough.
-  const isMacOS = /Mac/.test(window.navigator && window.navigator.platform);
-  // We don't want to ignore on Android:
-  // https://github.com/WaniKani/WanaKana/issues/82
-  // But MacOS IME auto-closes if we don't ignore:
-  // https://github.com/WaniKani/WanaKana/issues/71
-  // Other platform Japanese IMEs pass through happily
-  if (isMacOS) {
+  // Android's Gboard can repeat converted kana even in English mode (#82).
+  const isAndroid = /Android/i.test(window.navigator && window.navigator.userAgent);
+  if (!isAndroid) {
+    // A Japanese IME can switch to a Latin candidate mid-composition (#71, #179).
     if (type === 'compositionupdate' && isJapanese(data)) {
       // eslint-disable-next-line no-param-reassign
       target.dataset.ignoreComposition = 'true';
